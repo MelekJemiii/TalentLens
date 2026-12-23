@@ -89,6 +89,24 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .close .split h2 { flex: 1 1 600px; }
 .close footer { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; color: #cfe6dd; }
 
+/* Weak lines and their better version. The old line is crossed out when it comes into view */
+.before-after { display: grid; gap: 14px; }
+.before-after li { display: grid; grid-template-columns: 250px minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px 40px; align-items: center; border-radius: 22px; background: var(--pale); padding: 30px 36px; }
+.before-after p { font-size: 1.3125rem; line-height: 1.4; }
+.before-after .why { font-weight: 700; color: var(--rust); }
+.before-after .was { color: var(--soft); }
+.before-after s { text-decoration: none; background: linear-gradient(var(--rust), var(--rust)) no-repeat 0 54% / 100% 2px; }
+.before-after .is { font-weight: 700; }
+@supports (animation-timeline: view()) {
+  .before-after s { animation: cross linear both; animation-timeline: view(); animation-range: entry 40% cover 32%; }
+  .before-after .is { animation: come linear both; animation-timeline: view(); animation-range: entry 90% cover 40%; }
+  .compare i { animation: come linear both; animation-timeline: view(); animation-range: entry 0% entry 220px; }
+}
+@keyframes cross { from { background-size: 0 2px; } }
+@keyframes come { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.ring circle:nth-of-type(2) { animation: ring 1.1s cubic-bezier(0.3, 0.8, 0.3, 1) backwards; transition: stroke-dasharray 0.5s; }
+@keyframes ring { from { stroke-dasharray: 0 307.9; } }
+
 /* The editor */
 .editor { background: var(--pale); border-radius: 26px; padding: 14px; }
 .lift .editor { box-shadow: 0 50px 90px -40px rgb(8 39 29 / 0.55); }
@@ -196,7 +214,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .compare { display: grid; gap: 28px; }
 .compare dt { font-size: 1.375rem; font-weight: 700; margin-bottom: 10px; }
 .compare dd { display: grid; grid-template-columns: minmax(0, 1fr) 120px; align-items: center; gap: 20px; margin-bottom: 8px; }
-.compare span:first-child { height: 34px; border-radius: 10px; background: #14513f; overflow: hidden; }
+.compare span:first-child { height: 34px; border-radius: 10px; background: #14513f; overflow: clip; }
 .compare i { display: block; height: 100%; background: #8fb5a7; }
 .compare .now i { background: var(--mint); }
 .compare .now strong { font-size: 1.375rem; color: var(--mint); }
@@ -225,6 +243,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
   .tabs button { flex: none; }
   .editor-top .push { margin-left: 0; }
   .weights { flex-direction: column; }
+  .before-after li { grid-template-columns: minmax(0, 1fr); padding: 22px 20px; }
   .compare dd { grid-template-columns: minmax(0, 1fr) 96px; }
   .columns, .two, .three, .minty .wrap, .market-sec .wrap { grid-template-columns: minmax(0, 1fr); }
   .columns > .paper { order: -1; }
@@ -239,4 +258,4 @@ textarea.input { resize: vertical; line-height: 1.5; }
   .close { padding-top: 70px; }
   .version { flex: 1; max-width: none; }
 }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }

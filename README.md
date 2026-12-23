@@ -44,10 +44,12 @@ It knows 279 skills in 12 fields, in English and French. The test uses 584 real 
 
 The skills in those offers were marked by an AI, not by people, so read this as a comparison and not as an exact mark. Soft skills, such as teamwork, are left out on purpose. Repeat it with `npm run evaluate -- ads.jsonl`; the script says where the offers come from.
 
+A list only finds what is on it. A small model (84 KB, `lib/tagger.ts`) also recognises tools that are not, from the way they are written and the words around them. On 1,174 skills that people marked in other offers ([SkillSpan](https://huggingface.co/datasets/jjzha/skillspan), CC BY 4.0), the list alone finds 34%, and both together 50%. About a third of what they name is not a skill, so the finds of the model are shown apart. `npm run evaluate:tagger -- test.json` repeats this test, and `scripts/train-tagger.py` the training.
+
 ## Security
 
 - A content policy limits what a page may load, and other sites cannot call the server for you.
-- A file is recognised by its content, not by its name. A Word file that would unpack to more than 80 MB is refused.
+- A file is recognised by its content, not by its name. A Word file that unpacks to more than 80 MB is refused, also when it lies about its size.
 - A saved copy is checked before the app uses it.
 - Requests are limited per address, and AI calls also per day.
 

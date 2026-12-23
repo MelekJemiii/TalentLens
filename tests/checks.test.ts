@@ -1,8 +1,9 @@
+import { deflateRawSync } from 'node:zlib'
 import mammoth from 'mammoth'
 import { Packer } from 'docx'
 import { describe, expect, it } from 'vitest'
 import { demand, timeline, unproven } from '../lib/checks'
-import { isBomb, typeOf } from '../lib/files'
+import { isBomb, tooBig, typeOf } from '../lib/files'
 import { parseResume } from '../lib/resume'
 import { SAMPLE_JOB, SAMPLE_RESUME } from '../lib/sample'
 import { clean, sampleWork } from '../lib/store'
@@ -25,6 +26,17 @@ describe('timeline', () => {
   it('counts a year alone', () => expect(dates('Dev, 2019 - 2021', 'Intern, 2022', 'Dev, 2023 - 2024')).toEqual([]))
   it('sees a gap behind a longer job', () => expect(dates('Dev, 2015 - 2022', 'Side job, 2016 - 2017', 'Dev, 2023 - 2024')).toEqual([]))
   it('sees swapped years', () => expect(dates('Dev, 2024 - 2021')[0]).toContain('ends before it starts'))
+})
+
+it('sees a zip bomb that lies about its size', () => {
+  const data = deflateRawSync(Buffer.alloc(3_000_000))
+  const head = Buffer.alloc(30)
+  const entry = Buffer.alloc(46)
+  entry.write('PK\x01\x02', 0, 'latin1')
+  entry.writeUInt16LE(8, 10)
+  entry.writeUInt32LE(data.length, 20)
+  entry.writeUInt32LE(5, 24)
+  expect(tooBig(Buffer.concat([head, data, entry]), 1_000_000)).toBe(true)
 })
 
 it('counts what several offers ask for', () => {

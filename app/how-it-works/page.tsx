@@ -5,7 +5,11 @@ import { SKILL_COUNT } from '@/lib/skills'
 export const metadata: Metadata = { title: 'How it works', description: 'How the score is made, how well TalentLens reads job offers, and what the AI may not do.' }
 
 const SCORE = [[30, 'Basics', 'contact details, headings, length'], [25, 'Results', 'six lines in ten show a number'], [25, 'Wording', 'short, direct, no clichés'], [20, 'Skills', 'ten skills are enough']] as const
-const RESULTS = [['Skills it recognises in an offer', 4, 51], ['Offers where it finds at least two skills', 9, 96]] as const
+const RESULTS = [
+  ['Offers where it finds at least two skills', 'before', 9, 96],
+  ['Skills it recognises in those offers', 'before', 4, 51],
+  ['Skills that people marked in other offers', 'with the list alone', 34, 50],
+] as const
 
 export default function Page() {
   return (
@@ -22,15 +26,16 @@ export default function Page() {
           <div className="sec wrap">
             <div className="split"><h2>It reads offers from any trade</h2><p>It knew software only. It now knows {SKILL_COUNT} skills in 12 fields, in English and French.</p></div>
             <dl className="compare">
-              {RESULTS.map(([name, before, now]) => (
+              {RESULTS.map(([name, what, before, now]) => (
                 <div key={name}>
                   <dt>{name}</dt>
-                  <dd><span><i style={{ width: `${before}%` }} /></span><span>{before}% before</span></dd>
+                  <dd><span><i style={{ width: `${before}%` }} /></span><span>{before}% {what}</span></dd>
                   <dd className="now"><span><i style={{ width: `${now}%` }} /></span><strong>{now}% now</strong></dd>
                 </div>
               ))}
             </dl>
             <p className="fine" style={{ marginTop: 28, maxWidth: '70ch' }}>Measured on 584 real offers for computing, sales, finance and human resources that we did not look at while writing the list. An AI marked the skills in them, not people, so read this as a comparison and not as an exact mark. Soft skills, such as teamwork, are left out on purpose.</p>
+            <p className="fine" style={{ marginTop: 14, maxWidth: '70ch' }}>For the last line, people marked 1,174 skills in other offers (SkillSpan, CC BY 4.0). There, a small model that we trained on 7,974 lines of job offers helps the list: it recognises a tool from the way it is written and the words around it. About a third of what the two name together is not a skill, so its finds are shown apart.</p>
           </div>
         </section>
         <section className="sec wrap three">

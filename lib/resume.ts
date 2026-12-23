@@ -100,8 +100,8 @@ export interface Contact {
 }
 
 export const contactOf = (text: string): Contact => ({
-  email: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/.exec(text)?.[0],
-  phone: /(?:\+|\b00)?\d[\d\s().-]{7,}\d/.exec(text)?.[0].trim(),
+  email: /[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,5}/.exec(text)?.[0],
+  phone: /(?:\+|\b00)?\d[\d\s().-]{7,22}\d/.exec(text)?.[0].trim(),
   links: [...new Set(text.match(/(?:https?:\/\/|www\.)[^\s|,·]+|\b(?:linkedin|github|gitlab)\.com\/[^\s|,·]+/gi) ?? [])].slice(0, 4),
 })
 

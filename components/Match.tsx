@@ -1,5 +1,5 @@
 'use client'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { message } from '@/lib/api'
 import { demand } from '@/lib/checks'
 import { matchSkills, pair, requirements, type MeaningMatch } from '@/lib/job'
@@ -27,6 +27,20 @@ export default function Match({ main, jobs, job, onPick, onJobs, onVersion }: Ma
     return offers.length > 1 ? { offers: offers.length, rows: demand(offers, review(main).skills).slice(0, 12) } : null
   }, [jobs, main])
   const [meaning, setMeaning] = useState<{ job: string; items: MeaningMatch[] } | null>(null)
+  const [others, setOthers] = useState<{ name: string; mine: boolean }[]>([])
+  const offer = job?.text ?? ''
+  useEffect(() => {
+    let on = true
+    const mine = lines.map((l) => l.text).join('\n').toLowerCase()
+    const wait = setTimeout(async () => {
+      const found = offer.length < 60 ? [] : (await import('@/lib/tagger')).otherSkills(offer)
+      if (on) setOthers(found.map((name) => ({ name, mine: mine.includes(name.toLowerCase()) })))
+    }, 300)
+    return () => {
+      on = false
+      clearTimeout(wait)
+    }
+  }, [offer, lines])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
 
@@ -114,6 +128,7 @@ export default function Match({ main, jobs, job, onPick, onJobs, onVersion }: Ma
               {match.missing.length > 0 && <><p>Not in your resume. Add the ones you have really used:</p><ul className="chips" data-kind="missing">{match.missing.map((s) => <li key={s}>{s}</li>)}</ul></>}
             </>
           )}
+          {others.length > 0 && <><p>It may also ask for:</p><ul className="chips" data-kind="missing">{others.map((o) => <li key={o.name}>{o.name}{o.mine && ', in your resume'}</li>)}</ul></>}
           {job.text.trim().length >= 60 && (
             <div className="row">
               {!job.lines && <button className="btn btn-green" onClick={onVersion}>Make a version for this job</button>}

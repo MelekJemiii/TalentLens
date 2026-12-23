@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "evaluate": "node --experimental-strip-types scripts/evaluate-skills.mjs",
+    "evaluate:tagger": "node --experimental-strip-types scripts/evaluate-tagger.mjs",
     "predev": "node scripts/copy-ort.mjs",
     "prebuild": "node scripts/copy-ort.mjs"
   },

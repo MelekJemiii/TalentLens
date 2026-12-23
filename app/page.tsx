@@ -102,6 +102,18 @@ export default function HomePage() {
           <div><h3>The AI can’t make up numbers</h3><p>When a figure would help, it leaves a gap in orange. You fill in the truth.</p></div>
           <div><h3>It reads like the robots do</h3><p>See what recruiting software will find in your file, and what it will miss.</p></div>
         </section>
+        <section className="sec wrap">
+          <div className="split"><h2>From a duty to a result</h2><p>The editor finds the lines that say little, and shows what is missing. You keep the facts.</p></div>
+          <ul className="before-after">
+            {[
+              ['Responsible for the performance of the website', 'Improved the performance of the website, ', 'by how much?', 'Start with what you did'],
+              ['I worked on moving our servers to Docker', 'Moved ', 'how many?', 'Drop the “I”', ' servers to Docker with the operations team'],
+              ['Team player, motivated and passionate about clean code', '', 'one thing you did for clean code', 'Replace the cliché with proof'],
+            ].map(([before, start, gap, why, end = '']) => (
+              <li key={before}><span className="why">{why}</span><p className="was"><s>{before}</s></p><p className="is">{start}<mark className="fill">{gap}</mark>{end}</p></li>
+            ))}
+          </ul>
+        </section>
         <section id="designs" className="pale">
           <div className="sec wrap">
             <div className="split"><h2>Four designs, one click apart</h2><p>All of them keep real text for the software. Your words stay the same.</p></div>

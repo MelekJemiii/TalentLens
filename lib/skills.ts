@@ -59,3 +59,13 @@ export const fieldOf = (skill: string): Field | undefined => FIELD_OF.get(skill)
 
 /** The skill in `mine` that is closest to `wanted`, when one is. */
 export const closeTo = (wanted: string, mine: string[]): string | undefined => mine.find((s) => NEAR.get(wanted)?.has(s))
+
+/** Every way to write a skill, in small letters. */
+export const KNOWN_NAMES = new Set(
+  Object.values(FIELDS).flatMap((list) =>
+    list.split('|').flatMap((entry) => {
+      const [name, others = ''] = entry.trim().split(/:\s+/)
+      return [name, ...others.split(',')].map((s) => s.trim().replace(/^=/, '').toLowerCase()).filter(Boolean)
+    })
+  )
+)
