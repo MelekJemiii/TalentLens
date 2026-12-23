@@ -4,20 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { TrendingUp, CheckCircle, AlertCircle, Sparkles, Target, Award, ArrowRight, Download } from 'lucide-react'
 import Link from 'next/link'
-
-interface AnalysisResult {
-  score: number
-  summary: string
-  skills: string[]
-  strengths: string[]
-  improvements: string[]
-  jobMatch?: {
-    score: number
-    matched: string[]
-    missing: string[]
-    suggestions: string[]
-  }
-}
+import type { AnalysisResult } from '@/lib/types'
 
 export default function ResultsPage() {
   const router = useRouter()
@@ -48,6 +35,11 @@ export default function ResultsPage() {
 
   if (!analysis) {
     return null
+  }
+
+  const downloadReport = async () => {
+    const { buildReport } = await import('@/lib/report') // loaded on demand: jsPDF is large
+    buildReport(analysis).save('talentlens-report.pdf')
   }
 
   const getScoreColor = (score: number) => {
@@ -82,7 +74,7 @@ export default function ResultsPage() {
             Your Resume Analysis
           </h1>
           <p className="text-xl text-gray-600">
-            Here's what our AI found in your resume
+            {analysis.source === 'rules' ? 'Checked with the built-in rules' : "Here's what our AI found in your resume"}
           </p>
         </div>
 
@@ -257,7 +249,10 @@ export default function ResultsPage() {
           <Link href="/analyze" className="btn-primary text-center">
             Analyze Another Resume
           </Link>
-         
+          <button onClick={downloadReport} className="btn-secondary inline-flex items-center justify-center gap-2">
+            <Download size={20} />
+            Download PDF Report
+          </button>
         </div>
       </div>
     </div>

@@ -161,8 +161,8 @@ export default function Home() {
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">Privacy First</h3>
               <p className="text-gray-600">
-                Your data is secure and private. We never store or share your
-                personal information.
+                Your resume is read in memory and never saved. With AI turned on,
+                its text is sent to the AI provider for the analysis.
               </p>
             </div>
 
@@ -188,7 +188,7 @@ export default function Home() {
             Ready to Transform Your Resume?
           </h2>
           <p className="text-xl text-brand-100 mb-8">
-            Join thousands of professionals who have improved their resumes with TalentLens
+            Upload a PDF and see what works, what is missing and how it fits the job you want
           </p>
           <Link href="/analyze" className="inline-block bg-white text-brand-600 font-bold py-4 px-8 rounded-xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-200 text-lg">
             Get Started for Free
@@ -201,20 +201,20 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
-              <p className="text-4xl font-bold text-brand-600 mb-2">10K+</p>
-              <p className="text-gray-600">Resumes Analyzed</p>
+              <p className="text-4xl font-bold text-brand-600 mb-2">7</p>
+              <p className="text-gray-600">Explained Checks</p>
             </div>
             <div>
-              <p className="text-4xl font-bold text-brand-600 mb-2">95%</p>
-              <p className="text-gray-600">Accuracy Rate</p>
+              <p className="text-4xl font-bold text-brand-600 mb-2">69</p>
+              <p className="text-gray-600">Skills Recognised</p>
             </div>
             <div>
-              <p className="text-4xl font-bold text-brand-600 mb-2"> 30s</p>
-              <p className="text-gray-600">Average Analysis</p>
+              <p className="text-4xl font-bold text-brand-600 mb-2">PDF</p>
+              <p className="text-gray-600">Report to Download</p>
             </div>
             <div>
-              <p className="text-4xl font-bold text-brand-600 mb-2">4.9/5</p>
-              <p className="text-gray-600">User Rating</p>
+              <p className="text-4xl font-bold text-brand-600 mb-2">0</p>
+              <p className="text-gray-600">Resumes Stored</p>
             </div>
           </div>
         </div>

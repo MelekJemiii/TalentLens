@@ -1,122 +1,38 @@
-# 🔍 TalentLens – AI Resume Intelligence Platform
+# TalentLens
 
-TalentLens is an AI-powered resume analysis platform that evaluates CVs, extracts key skills, and provides actionable feedback to help users improve their employability. It also generates professional downloadable reports with modern design.
+**Upload your resume and see what works, what is missing, and how well it fits a job.**
 
----
+![Results page with the overall score, strengths and areas to improve](docs/results.png)
 
-## 🚀 Live Features
+## Features
 
-- 📄 Smart resume analysis using AI
-- 🧠 Automatic skill extraction
-- 📊 Overall resume scoring (0–100)
-- 💪 Strengths identification
-- ⚠️ Weakness & improvement suggestions
-- 🎯 Job match analysis (optional job description)
-- 📥 Downloadable professional PDF report
-- 🎨 Modern UI with responsive design
-- ⚡ Fast and interactive experience
+- Score out of 100, strengths and areas to improve
+- Skills found in the text (69 known skills, with their common spellings)
+- Match with a job description: matched and missing skills
+- PDF report to download
 
----
+## Two ways to analyse
 
-## 🖼️ Preview
+| | When | How |
+|---|---|---|
+| **Rules** | Always available, no key needed | 7 fixed checks: contact, experience, education, skills, numbers, links, length |
+| **AI** | When `RAPIDAPI_KEY` is set | A Llama model writes the feedback. Its answer is validated, and the rules take over if it fails |
 
-![Dashboard view](/public/image1.png)
-![Analysis results page](/public/image.png)
+Resumes are read in memory and never saved. In AI mode the text is sent to the AI provider.
 
----
+## Stack
 
-## 🛠️ Tech Stack
+Next.js 16, React 19, TypeScript, Tailwind CSS, pdf-parse, jsPDF, Vitest.
 
-**Frontend**
-- Next.js 15 (App Router)
-- React 18
-- Tailwind CSS
+## Run it
 
-**UI & Icons**
-- Lucide React
-- Custom design system
+You need Node.js 22.
 
-**PDF Generation**
-- jsPDF
-- html2canvas
-
-**State Management**
-- React Hooks (useState, useEffect)
-
-**Storage**
-- sessionStorage (temporary analysis storage)
-
----
-
-## 📂 Project Structure
-
-
-/app
-/analyze → Resume upload & processing page
-/results → AI analysis results (TalentLens core UI)
-/components → Reusable UI components
-/public → Static assets (logo, screenshots)
-/styles → Global styles (Tailwind)
-/lib → Helper functions (AI logic, utils)
-
-
----
-
-## ⚙️ Installation
-
-### 1. Clone the repository
 ```bash
-git clone https://github.com/MelekJemiii/talentlens.git
-cd talentlens
-2. Install dependencies
+git clone https://github.com/MelekJemiii/TalentLens.git
+cd TalentLens
 npm install
-3. Run development server
-npm run dev
-```
-## 🚀 Run the Project
-
-Then open:
-
-http://localhost:3000
-## 🏗️ Build for Production
-
-```bash
-npm run build
-npm start
+npm run dev                  # http://localhost:3000
 ```
 
-🎯 Use Cases
-
-TalentLens is ideal for:
-
-🎓 Students improving CVs
-💼 Job seekers optimizing resumes
-🏢 Career platforms
-🤖 AI portfolio projects
-🚀 SaaS recruitment tools
-📸 UI Highlights
-Modern gradient-based design
-Clean card layout
-Responsive mobile-first UI
-Smooth visual hierarchy
-Professional report-style output
-🔮 Future Improvements
-🤖 Advanced AI scoring model (NLP + embeddings)
-🌍 Multi-language support (EN/FR/AR)
-📊 Charts & analytics dashboard
-👤 User authentication system
-☁️ Cloud storage for resumes
-🧾 Multi-page PDF reports
-🧠 Interview question generator
-👨‍💻 Author
-Mohamed Melek Jemai
-📍 Tunisia
-🎓 Data Science Engineering Student
-📧 mohamedmelek.jemai@esprit.tn
-⭐ Support
-
-If you like this project:
-
-Give it a ⭐ on GitHub
-Share it with friends
-Use it in your portfolio
+`npm test` runs the unit tests, and `npm run build` makes a production build.
