@@ -196,7 +196,7 @@ textarea.input { resize: vertical; line-height: 1.5; }
   .wrap { padding-inline: 18px; }
   .lift { padding-inline: 8px; }
   .top nav { display: none; }
-  .top { gap: 8px; }
+  .top { gap: 8px; flex-wrap: wrap; }
   .top .btn { padding-inline: 13px; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 26px 310px; }
   .editor { border-radius: 20px; padding: 8px; }
