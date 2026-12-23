@@ -1,39 +1,29 @@
 'use client'
-import { useEffect, useState } from 'react'
-import Desk from '@/components/Desk'
-import { parseResume, type Line } from '@/lib/resume'
-import { SAMPLE_JOB, SAMPLE_RESUME } from '@/lib/sample'
+import { useEffect, useRef, useState } from 'react'
+import Editor, { type Tab } from '@/components/Editor'
+import Icon from '@/components/Icon'
+import ResumeView from '@/components/ResumeView'
+import { DESIGNS } from '@/lib/designs'
+import { parseResume } from '@/lib/resume'
+import { load, sampleWork, start, store, type Work } from '@/lib/store'
 
-const KEY = 'talentlens'
-interface Saved {
-  lines: Line[]
-  job: string
-}
+const SAMPLE = sampleWork()
 
 export default function HomePage() {
-  const [work, setWork] = useState<Saved | null>(null)
+  const [work, setWork] = useState<Work | null>(null)
+  const [sample, setSample] = useState(SAMPLE)
+  const [tab, setTab] = useState<Tab>('write')
   const [ai, setAi] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [over, setOver] = useState(false)
   const [error, setError] = useState('')
+  const editor = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(KEY)
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- only the browser has it
-      if (saved) setWork(JSON.parse(saved))
-    } catch {} // storage can be blocked: the app works without it
+    setWork(load())
     fetch('/api/read').then(async (r) => setAi((await r.json()).ai)).catch(() => {})
   }, [])
 
-  const change = (next: Saved | null) => {
-    setWork(next)
-    try {
-      if (next) sessionStorage.setItem(KEY, JSON.stringify(next))
-      else sessionStorage.removeItem(KEY)
-    } catch {}
-  }
-
+  const change = (next: Work | null) => (setWork(next), store(next))
   const upload = async (file?: File) => {
     if (!file || busy) return
     setBusy(true)
@@ -43,55 +33,95 @@ export default function HomePage() {
     try {
       const res = await fetch('/api/read', { method: 'POST', body })
       const data = await res.json()
-      if (res.ok) change({ lines: parseResume(data.text), job: '' })
-      else setError(data.error)
+      if (res.ok) {
+        change({ ...start(parseResume(data.text)), jobs: work?.jobs.map((j) => ({ ...j, lines: null })) ?? [], jobId: work?.jobId ?? null })
+        setTab('write')
+        scrollTo({ top: 0 })
+      } else setError(data.error)
     } catch {
       setError('No connection. Check your network and try again.')
     }
     setBusy(false)
   }
+  const pick = (label: string, className: string) => (
+    <label className={`btn pick ${className}`}>
+      <Icon name="up" /> {busy ? 'Reading…' : label}
+      <input type="file" accept=".pdf,.docx,application/pdf" disabled={busy} onChange={(e) => (upload(e.target.files?.[0]), (e.target.value = ''))} aria-label={`${label}: a PDF or a Word file`} />
+    </label>
+  )
+  const show = (next: Tab) => (setTab(next), editor.current?.scrollIntoView())
 
-  if (work) return <Desk lines={work.lines} job={work.job} ai={ai} onChange={(lines, job) => change({ lines, job })} onClose={() => change(null)} />
+  if (work)
+    return (
+      <>
+        <header className="dark">
+          <div className="wrap top">
+            <span className="logo">TalentLens</span>
+            <span className="push" />
+            {error && <span role="alert">{error}</span>}
+            {pick('Another resume', 'btn-deep')}
+            <button className="btn btn-deep" onClick={() => confirm('Delete this resume, its versions and its letters from this device?') && (change(null), setTab('write'))}><Icon name="trash" size={18} /> Delete</button>
+          </div>
+        </header>
+        <main style={{ padding: 14, maxWidth: 1600, margin: '0 auto' }}><Editor work={work} ai={ai} tab={tab} onTab={setTab} onChange={change} /></main>
+      </>
+    )
 
   return (
-    <div className="wrap">
-      <header className="top"><span className="logo">TalentLens</span></header>
-      <main>
-        <section className="chart">
-          <h1 aria-label="Is your CV clear enough to hire you?">
-            <span aria-hidden>CV</span>
-            <span aria-hidden>CLEAR</span>
-            <span aria-hidden>ENOUGH</span>
-            <span aria-hidden>TO HIRE YOU?</span>
-          </h1>
+    <>
+      <div className="dark">
+        <header className="wrap top">
+          <span className="logo">TalentLens</span>
+          <nav aria-label="Site"><a href="#editor">Editor</a><a href="#designs">Designs</a><a href="#interview">Interview</a><a href="#private">Privacy</a></nav>
+          <span className="push" />
+          {pick('Start now', 'btn-mint')}
+        </header>
+        <section className="wrap hero">
+          <h1>A resume that answers the job</h1>
+          <div className="stack" style={{ gap: 24 }}>
+            <p>Write, score, rewrite and match in one editor. When you finish, the PDF, the letter and the interview answers are ready too.</p>
+            <div className="row">{pick('Open my resume', 'btn-mint btn-big')}<button className="btn btn-deep btn-big" onClick={() => (change(sample), scrollTo({ top: 0 }))}>Use the sample</button></div>
+            {error && <p role="alert" style={{ color: 'var(--gap)', fontWeight: 600 }}>{error}</p>}
+          </div>
         </section>
-        <div className="duo">
-          <label data-over={over} onDragOver={(e) => (e.preventDefault(), setOver(true))} onDragLeave={() => setOver(false)} onDrop={(e) => (e.preventDefault(), setOver(false), upload(e.dataTransfer.files[0]))}>
-            <input type="file" accept="application/pdf" disabled={busy} onChange={(e) => (upload(e.target.files?.[0]), (e.target.value = ''))} aria-label="Your resume, as a PDF" />
-            <strong>{busy ? 'Reading…' : 'Check my resume'}</strong>
-            <span>Drop a PDF here, or choose one</span>
-          </label>
-          <button onClick={() => change({ lines: parseResume(SAMPLE_RESUME), job: SAMPLE_JOB })}>
-            <strong>Try a sample</strong>
-            <span>With a job offer to compare</span>
-          </button>
-        </div>
-        {error && <p className="error" role="alert" style={{ marginTop: 14 }}>{error}</p>}
-        <section className="promise">
-          <div>
-            <h2>Every point is explained</h2>
-            <p>No mystery score. Click a red line to see what weakens it, fix it on the page and watch the score follow.</p>
+      </div>
+      <main>
+        <section id="editor" ref={editor} className="lift" aria-label="Try it with a sample"><Editor work={sample} ai={ai} tab={tab} onTab={setTab} onChange={setSample} /></section>
+        <section className="sec wrap three">
+          <div><h3>Type, and the score follows</h3><p>Every point has a reason you can read. There is no secret formula.</p></div>
+          <div><h3>The AI can’t make up numbers</h3><p>When a figure would help, it leaves a gap in orange. You fill in the truth.</p></div>
+          <div><h3>It reads like the robots do</h3><p>See what recruiting software will find in your file, and what it will miss.</p></div>
+        </section>
+        <section id="designs" className="pale">
+          <div className="sec wrap">
+            <div className="split"><h2>Four designs, one click apart</h2><p>All of them keep real text for the software. Your words stay the same.</p></div>
+            <div className="gallery">
+              {DESIGNS.map((d) => <button key={d.id} className="card-link" onClick={() => (setSample({ ...sample, design: d.id }), show('design'))}><ResumeView lines={SAMPLE.lines} design={d.id} /><strong>{d.title}</strong></button>)}
+            </div>
           </div>
-          <div>
-            <h2>The AI cannot make up numbers</h2>
-            <p>If a number is not in your resume, it becomes a gap for you to fill in. A tool you never mentioned is refused. You still check the words.</p>
+        </section>
+        <section id="interview" className="minty">
+          <div className="sec wrap">
+            <div><h2>Rehearse the hard question</h2><p>The app reads the job and your resume, then asks what a recruiter would. Answer out loud or in writing, and hear what to keep and what to change.</p><button className="btn btn-dark btn-big" onClick={() => show('interview')}><Icon name="mic" /> Start a practice</button></div>
+            <ul className="talk">
+              <li>This job uses Kubernetes, and I don’t see it in your resume. How would you handle that?</li>
+              <li className="me">I haven’t used it at work. I moved our servers to Docker, so I know the first half, and I’m learning the rest.</li>
+              <li><strong>Honest and calm. Keep it.</strong> Add one thing you have already tried, even at home.</li>
+            </ul>
           </div>
-          <div>
-            <h2>Your resume is not stored</h2>
-            <p>The file is read and forgotten. The job comparison runs on your own device. Text is sent to an AI service only when you ask for a rewrite, a letter or questions.</p>
-          </div>
+        </section>
+        <section id="private" className="sec wrap three">
+          <div><h3>It stays with you</h3><p>Your resume, versions and letters are kept in this browser. There is no account, and you can delete everything in one click.</p></div>
+          <div><h3>Read, then forgotten</h3><p>The server turns your file into text and keeps nothing.</p></div>
+          <div><h3>You decide about the AI</h3><p>Text goes to an AI service only when you press a button that says AI, or ask how an answer was. The job comparison runs on your device.</p></div>
         </section>
       </main>
-    </div>
+      <div className="dark close">
+        <div className="wrap">
+          <div className="split"><h2>Your next version is a minute away</h2>{pick('Open my resume', 'btn-mint btn-big')}</div>
+          <footer><strong className="logo" style={{ color: '#fff', marginRight: 'auto' }}>TalentLens</strong><a href="#editor">Editor</a><a href="#designs">Designs</a><a href="#private">Privacy</a></footer>
+        </div>
+      </div>
+    </>
   )
 }

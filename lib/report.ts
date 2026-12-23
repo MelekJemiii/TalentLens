@@ -11,7 +11,7 @@ const GREEN: RGB = [11, 122, 67]
 const GREY: RGB = [86, 97, 106]
 
 /** jsPDF's built-in fonts only cover Latin-1, so map or drop anything else. */
-const latin1 = (text: string) =>
+export const latin1 = (text: string) =>
   text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/[^\x20-\xFF\n]/g, '')
 
 /** The A4 report behind the "Download report" button. */

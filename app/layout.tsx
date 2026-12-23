@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import '@fontsource-variable/lexend'
+import '@fontsource-variable/hanken-grotesk'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'TalentLens: is your resume clear enough?',
-  description: 'See your resume the way a recruiter does, fix it line by line and compare it with a job offer.',
+  title: 'TalentLens: a resume that answers the job',
+  description: 'Write, score, rewrite and match your resume in one editor, then get the PDF, the letter and the interview questions.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

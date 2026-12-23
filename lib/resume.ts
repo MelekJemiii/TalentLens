@@ -49,8 +49,9 @@ export function parseResume(raw: string): Line[] {
   return lines
 }
 
-export type IssueId = 'weak' | 'number' | 'long' | 'short' | 'person' | 'buzz' | 'repeat'
+export type IssueId = 'gap' | 'weak' | 'number' | 'long' | 'short' | 'person' | 'buzz' | 'repeat'
 export const ADVICE: Record<IssueId, string> = {
+  gap: 'Fill in the gap, or remove it.',
   weak: 'Start with what you did: built, led, cut, wrote.',
   number: 'Add a result: how many, how much, how fast?',
   long: 'Split it or cut it to under 30 words.',
@@ -60,7 +61,9 @@ export const ADVICE: Record<IssueId, string> = {
   repeat: 'You already start a line with this verb. Try another.',
 }
 
-const WEAK = /^(responsible for|worked (on|with)|work(ing)? on|helped|help(ing)?|assisted|participated|involved in|in charge of|tasked with|duties|handled|did|made|responsable d|particip(ation|é|er)|aide |aidé|chargée? d|en charge d|travail(lé)? sur)/i
+export const WEAK = /^(?:i |j'ai |je )?(responsible for|worked (on|with)|work(ing)? on|helped|help(ing)?|assisted|participated|involved in|in charge of|tasked with|duties|handled|did|made|responsable d|particip(ation|é|er)|aide |aidé|chargée? d|en charge d|travail(lé)? sur)/i
+/** A place that the person still has to fill in, such as [number]. */
+export const GAP = /\[[^\]]+\]/
 const PERSON = /(?<!\p{L})(I|I'm|I've|my|me|we|our|je|j'ai|mon|ma|mes|nous|notre)(?!\p{L})/u
 const BUZZ = /\b(team player|hard.?working|passionate|motivated|detail.oriented|go.getter|think outside|results?.driven|dynamic|self.starter|proven track record|synerg\w+|guru|ninja|passionnée?|motivée?|dynamique|rigoureux|rigoureuse|esprit d.équipe|force de proposition)\b/i
 // A year alone is a date, not a result.
@@ -70,6 +73,7 @@ export function issuesOf(line: Line, all: Line[]): IssueId[] {
   if (line.kind !== 'bullet') return []
   const words = line.text.split(/\s+/)
   const issues: IssueId[] = []
+  if (GAP.test(line.text)) issues.push('gap')
   if (WEAK.test(line.text)) issues.push('weak')
   if (!hasResult(line.text)) issues.push('number')
   if (words.length > 32) issues.push('long')
@@ -77,7 +81,7 @@ export function issuesOf(line: Line, all: Line[]): IssueId[] {
   if (PERSON.test(line.text)) issues.push('person')
   if (BUZZ.test(line.text)) issues.push('buzz')
   const verb = words[0].toLowerCase()
-  if (!issues.includes('weak') && all.some((l) => l.kind === 'bullet' && l.id < line.id && l.text.split(/\s+/)[0].toLowerCase() === verb)) issues.push('repeat')
+  if (!issues.includes('weak') && all.slice(0, all.indexOf(line)).some((l) => l.kind === 'bullet' && l.text.split(/\s+/)[0].toLowerCase() === verb)) issues.push('repeat')
   return issues
 }
 
@@ -146,3 +150,34 @@ export function review(lines: Line[]): Review {
 }
 
 export const toText = (lines: Line[]) => lines.map((l) => (l.kind === 'bullet' ? `- ${l.text}` : l.kind === 'heading' ? `\n${l.text}` : l.text)).join('\n').trim()
+
+export interface Section {
+  id: SectionId
+  title: string
+  lines: Line[]
+}
+export interface Resume {
+  name: string
+  role: string
+  contact: string[]
+  sections: Section[]
+}
+
+/** The same lines, grouped for a layout: who, how to reach them, then the sections. */
+export function structure(lines: Line[]): Resume {
+  const first = lines.findIndex((l) => l.kind === 'heading')
+  const top = (first < 0 ? lines : lines.slice(0, first)).map((l) => l.text)
+  const isContact = (t: string) => /@|\+?\d[\d\s().-]{7,}|https?:|www\.|\.com\//.test(t)
+  const sections: Section[] = []
+  for (const line of first < 0 ? [] : lines.slice(first)) {
+    if (line.kind === 'heading') sections.push({ id: line.section, title: line.text, lines: [] })
+    else sections.at(-1)!.lines.push(line)
+  }
+  const [name = '', ...rest] = top
+  return {
+    name,
+    role: rest.filter((t) => !isContact(t)).join(' '),
+    contact: rest.filter(isContact).flatMap((t) => t.split(/\s*[|·•]\s*/)).filter(Boolean),
+    sections,
+  }
+}
