@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { askJson } from './llm'
-import { findSkills } from './skills'
+import { fieldOf, findSkills } from './skills'
 
 const COACH = `You help someone improve a resume. Write plainly and precisely, in the language of the resume.
 Never invent anything: no number, result, tool, employer or duty that is not in the text you get.
@@ -15,7 +15,8 @@ const numbers = (text: string): string[] => text.match(/\d+(?:[.,]\d+)*/g) ?? []
 export function guard(text: string, source: string): string | null {
   const known = new Set(numbers(source))
   const tools = new Set(findSkills(source))
-  if (findSkills(text).some((s) => !tools.has(s))) return null
+  // Only for named tools: words such as "training" or "sales" are also ordinary words.
+  if (findSkills(text).some((s) => !tools.has(s) && ['development', 'data', 'systems', 'design'].includes(fieldOf(s)!))) return null
   return text.replace(/\d+(?:[.,]\d+)*/g, (n) => (known.has(n) ? n : '[number]')).replace(/\[X\]/gi, '[number]').trim()
 }
 

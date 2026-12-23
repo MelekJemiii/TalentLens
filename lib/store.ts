@@ -1,6 +1,6 @@
 // Everything the person makes stays in this browser. There is no account and no copy on the server.
 import type { InterviewQuestion } from './assistant'
-import type { DesignId } from './designs'
+import { designOf, type DesignId } from './designs'
 import type { Line } from './resume'
 import { parseResume } from './resume'
 import { SAMPLE_JOB, SAMPLE_RESUME } from './sample'
@@ -37,10 +37,35 @@ export function titleOf(text: string): string {
 export const start = (lines: Line[], jobs: Job[] = []): Work => ({ lines, design: 'plain', jobs, jobId: jobs[0]?.id ?? null, history: [] })
 export const sampleWork = (): Work => start(parseResume(SAMPLE_RESUME), [{ ...newJob(SAMPLE_JOB), id: 'sample' }])
 
+const KINDS = ['heading', 'bullet', 'text']
+const SECTIONS = ['top', 'summary', 'experience', 'projects', 'education', 'skills', 'languages', 'other']
+const list = (v: unknown): any[] => (Array.isArray(v) ? v : []) // eslint-disable-line @typescript-eslint/no-explicit-any
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+const cleanLines = (v: unknown): Line[] =>
+  list(v).slice(0, 600).filter((l) => KINDS.includes(l?.kind) && SECTIONS.includes(l.section) && typeof l.text === 'string').map((l, id) => ({ id, kind: l.kind, section: l.section, text: text(l.text, 2000) }))
+
+/** Checks saved work before the app uses it. A backup file can come from anywhere. */
+export function clean(work: unknown): Work | null {
+  const w = work as Partial<Work> | null
+  const lines = cleanLines(w?.lines)
+  if (!w || !lines.length) return null
+  const jobs = list(w.jobs).slice(0, 100).filter((j) => j && typeof j.id === 'string').map((j): Job => {
+    const own = cleanLines(j.lines)
+    const questions = list(j.questions).filter((q) => typeof q?.question === 'string').map((q) => ({ ...q, question: text(q.question, 500), tip: text(q.tip, 500) }))
+    return { id: j.id.slice(0, 40), title: text(j.title, 80) || 'New job', text: text(j.text, 20_000), lines: own.length ? own : null, letter: text(j.letter, 20_000), questions: questions.length ? questions : null }
+  })
+  return {
+    lines,
+    design: designOf(w.design as DesignId).id,
+    jobs,
+    jobId: jobs.some((j) => j.id === w.jobId) ? w.jobId! : (jobs[0]?.id ?? null),
+    history: list(w.history).filter((h) => /^\d{4}-\d\d-\d\d$/.test(h?.day) && Number.isFinite(h.score)).map(({ day, score }) => ({ day, score })).slice(-30),
+  }
+}
+
 export function load(): Work | null {
   try {
-    const work = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-    return Array.isArray(work?.lines) && Array.isArray(work.jobs) ? work : null
+    return clean(JSON.parse(localStorage.getItem(KEY) ?? 'null'))
   } catch {
     return null // storage can be blocked or damaged: start again
   }

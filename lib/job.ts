@@ -1,15 +1,22 @@
 import type { Line } from './resume'
-import { findSkills } from './skills'
+import { closeTo, findSkills } from './skills'
 
 export interface SkillMatch {
   wanted: string[]
   matched: string[]
+  /** Not in the resume, but close to something that is. */
+  near: { skill: string; by: string }[]
   missing: string[]
 }
 
 export function matchSkills(resumeSkills: string[], job: string): SkillMatch {
   const wanted = findSkills(job)
-  return { wanted, matched: wanted.filter((s) => resumeSkills.includes(s)), missing: wanted.filter((s) => !resumeSkills.includes(s)) }
+  const absent = wanted.filter((s) => !resumeSkills.includes(s))
+  const near = absent.flatMap((skill) => {
+    const by = closeTo(skill, resumeSkills)
+    return by ? [{ skill, by }] : []
+  })
+  return { wanted, matched: wanted.filter((s) => resumeSkills.includes(s)), near, missing: absent.filter((s) => !near.some((n) => n.skill === s)) }
 }
 
 /** The sentences of a job offer that describe the work or ask for something. */

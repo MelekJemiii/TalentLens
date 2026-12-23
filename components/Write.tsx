@@ -1,6 +1,7 @@
 'use client'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { assistant, message } from '@/lib/api'
+import { timeline, unproven } from '@/lib/checks'
 import { diffWords } from '@/lib/diff'
 import { matchSkills } from '@/lib/job'
 import { startWith, VERBS } from '@/lib/prepare'
@@ -35,6 +36,10 @@ export default function Write({ lines, result, job, ai, before, onLines, onTab }
   const [ideas, setIdeas] = useState<Record<number, string>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const notes = useMemo(() => {
+    const alone = unproven(lines)
+    return [...(alone.length ? [`Only in your list: ${alone.slice(0, 6).join(', ')}. Show them at work in a line.`] : []), ...timeline(lines)]
+  }, [lines])
 
   const weak = lines.filter((l) => result.issues.get(l.id)?.length)
   const match = job ? matchSkills(result.skills, job.text) : null
@@ -91,6 +96,7 @@ export default function Write({ lines, result, job, ai, before, onLines, onTab }
           <button data-done={!weak.length} onClick={() => weak[0] && open(weak[0])}><Icon name={weak.length ? 'right' : 'check'} /> {weak.length ? `Fix ${weak.length} ${weak.length === 1 ? 'line' : 'lines'}` : 'Every line is clear'}</button>
           <button onClick={() => onTab('design')}><Icon name="right" /> Choose a design</button>
         </div>
+        {notes.length > 0 && <div className="steps"><strong>A recruiter may ask</strong><ul className="notes">{notes.map((n) => <li key={n}>{n}</li>)}</ul></div>}
         {ai && weak.length > 0 && <button className="btn" disabled={busy} onClick={() => rewrite(weak)}>{busy ? 'Writing…' : `Rewrite ${Math.min(weak.length, 8)} with AI`}</button>}
         {error && editing === null && <p className="error" role="alert">{error}</p>}
       </aside>
@@ -147,6 +153,7 @@ export default function Write({ lines, result, job, ai, before, onLines, onTab }
               <>
                 <p><strong style={{ color: 'var(--mint)' }}>{match.matched.length} of the {match.wanted.length} skills</strong> are in this resume</p>
                 <ul className="chips">{match.matched.map((s) => <li key={s}>{s}</li>)}</ul>
+                {match.near.length > 0 && <><span>Close to what you have</span><ul className="chips" data-kind="missing">{match.near.map((n) => <li key={n.skill}>{n.skill}, like {n.by}</li>)}</ul></>}
                 {match.missing.length > 0 && <><span>Not there yet. Add only what you have used.</span><ul className="chips" data-kind="missing">{match.missing.map((s) => <li key={s}>{s}</li>)}</ul></>}
               </>
             ) : <p>This offer names no tool that TalentLens knows. Compare it by meaning.</p>}

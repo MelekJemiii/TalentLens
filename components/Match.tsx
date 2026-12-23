@@ -1,6 +1,7 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { message } from '@/lib/api'
+import { demand } from '@/lib/checks'
 import { matchSkills, pair, requirements, type MeaningMatch } from '@/lib/job'
 import { review, type Line } from '@/lib/resume'
 import { newJob, titleOf, type Job } from '@/lib/store'
@@ -21,6 +22,10 @@ export default function Match({ main, jobs, job, onPick, onJobs, onVersion }: Ma
   const lines = job?.lines ?? main
   const skills = useMemo(() => review(lines).skills, [lines])
   const match = useMemo(() => matchSkills(skills, job?.text ?? ''), [skills, job?.text])
+  const market = useMemo(() => {
+    const offers = jobs.map((j) => j.text).filter((t) => t.length > 60)
+    return offers.length > 1 ? { offers: offers.length, rows: demand(offers, review(main).skills).slice(0, 12) } : null
+  }, [jobs, main])
   const [meaning, setMeaning] = useState<{ job: string; items: MeaningMatch[] } | null>(null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
@@ -74,6 +79,20 @@ export default function Match({ main, jobs, job, onPick, onJobs, onVersion }: Ma
             )
           })}
         </ul>
+        {market && market.rows.length > 0 && (
+          <div className="market">
+            <h3>What your {market.offers} offers ask for</h3>
+            <ul>
+              {market.rows.map((d) => (
+                <li key={d.skill} data-have={d.have}>
+                  <span>{d.skill}{!d.have && <small>{d.near ? `Close to ${d.near}` : 'Not in your resume'}</small>}</span>
+                  <span>{d.offers}</span>
+                  <i style={{ width: `${(d.offers / market.offers) * 100}%` }} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {!jobs.length && <p className="soft">One resume in, a version for each job out. Your main resume never changes.</p>}
       </aside>
 
@@ -91,6 +110,7 @@ export default function Match({ main, jobs, job, onPick, onJobs, onVersion }: Ma
             <>
               <p className="big-number">{match.matched.length}<small>of {match.wanted.length} skills</small></p>
               <ul className="chips">{match.matched.map((s) => <li key={s}>{s}</li>)}</ul>
+              {match.near.length > 0 && <><p>Close to something you have. Name it if you have used it too:</p><ul className="chips" data-kind="missing">{match.near.map((n) => <li key={n.skill}>{n.skill}, like {n.by}</li>)}</ul></>}
               {match.missing.length > 0 && <><p>Not in your resume. Add the ones you have really used:</p><ul className="chips" data-kind="missing">{match.missing.map((s) => <li key={s}>{s}</li>)}</ul></>}
             </>
           )}

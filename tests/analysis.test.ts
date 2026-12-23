@@ -52,7 +52,7 @@ describe('guard: the AI cannot invent', () => {
 })
 
 describe('job match', () => {
-  it('compares skills', () => expect(matchSkills(['React', 'Docker'], SAMPLE_JOB)).toMatchObject({ matched: ['React', 'Docker'], missing: expect.arrayContaining(['Kubernetes', 'AWS']) }))
+  it('compares skills', () => expect(matchSkills(['React', 'Docker'], SAMPLE_JOB)).toMatchObject({ matched: ['React', 'Docker'], near: [{ skill: 'Kubernetes', by: 'Docker' }], missing: expect.arrayContaining(['AWS']) }))
   it('splits the offer into requirements', () => expect(requirements(SAMPLE_JOB)).toContain('You improve the speed of our pages.'))
   it('pairs by closest vector', () => {
     const lines = parseResume('Experience\n- Baked bread every day\n- Wrote fast code')

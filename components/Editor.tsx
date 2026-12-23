@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react'
 import { DESIGNS, designOf } from '@/lib/designs'
 import { GAP, review, toText, type Line } from '@/lib/resume'
+import { saveFile } from '@/lib/api'
 import { remember, type Job, type Work } from '@/lib/store'
 import Icon, { type IconName } from './Icon'
 import Interview from './Interview'
@@ -36,14 +37,19 @@ export default function Editor({ work, ai, tab, onTab, onChange }: { work: Work;
   }
 
   const fileName = `${(lines[0]?.text || 'resume').replace(/[^\p{L}\d]+/gu, '-').toLowerCase()}`
-  const download = async () => {
+  const download = async (as: 'pdf' | 'word') => {
     const gaps = lines.filter((l) => GAP.test(l.text)).length
     if (gaps) {
       onTab('write')
       return say(`Fill in the ${gaps === 1 ? 'gap' : `${gaps} gaps`} marked in orange first.`)
     }
+    if (as === 'word') return word()
     const { buildResume } = await import('@/lib/pdf') // loaded on demand: jsPDF is large
     buildResume(lines, work.design).save(`${fileName}.pdf`)
+  }
+  const word = async () => {
+    const { wordFile } = await import('@/lib/word') // also loaded on demand
+    saveFile(await wordFile(lines, work.design), `${fileName}.docx`)
   }
   const report = async () => (await import('@/lib/report')).buildReport(lines, result).save(`${fileName}-report.pdf`)
   const versions = work.jobs.filter((j) => j.lines)
@@ -61,7 +67,8 @@ export default function Editor({ work, ai, tab, onTab, onChange }: { work: Work;
             {versions.map((j) => <option key={j.id} value={j.id}>For: {j.title}</option>)}
           </select>
         )}
-        <button className="btn btn-green" onClick={download}><Icon name="save" /> Download PDF</button>
+        <button className="btn" onClick={() => download('word')}><Icon name="doc" /> Word</button>
+        <button className="btn btn-green" onClick={() => download('pdf')}><Icon name="save" /> Download PDF</button>
       </div>
 
       {tab === 'write' && <Write key={version?.id ?? 'main'} lines={lines} result={result} job={job?.text ? job : null} ai={ai} before={version ? undefined : work.history.length ? work.history[0].score : undefined} onLines={setLines} onTab={onTab} />}

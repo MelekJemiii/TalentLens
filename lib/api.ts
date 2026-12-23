@@ -11,3 +11,11 @@ export async function assistant<T>(body: object): Promise<T> {
   return data.result
 }
 export const message = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong. Try again.')
+
+export function saveFile(blob: Blob, name: string) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
+}

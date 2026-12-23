@@ -1,11 +1,13 @@
 'use client'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import Editor, { type Tab } from '@/components/Editor'
 import Icon from '@/components/Icon'
 import ResumeView from '@/components/ResumeView'
+import { saveFile } from '@/lib/api'
 import { DESIGNS } from '@/lib/designs'
 import { parseResume } from '@/lib/resume'
-import { load, sampleWork, start, store, type Work } from '@/lib/store'
+import { clean, load, sampleWork, start, store, type Work } from '@/lib/store'
 
 const SAMPLE = sampleWork()
 
@@ -26,8 +28,15 @@ export default function HomePage() {
   const change = (next: Work | null) => (setWork(next), store(next))
   const upload = async (file?: File) => {
     if (!file || busy) return
-    setBusy(true)
     setError('')
+    if (file.name.endsWith('.json')) {
+      const saved = clean(await file.text().then(JSON.parse).catch(() => null))
+      if (!saved) return setError('This is not a copy made by TalentLens.')
+      if (work && !confirm('Replace what is here with this copy?')) return
+      setTab('write')
+      return change(saved)
+    }
+    setBusy(true)
     const body = new FormData()
     body.append('file', file)
     try {
@@ -46,7 +55,7 @@ export default function HomePage() {
   const pick = (label: string, className: string) => (
     <label className={`btn pick ${className}`}>
       <Icon name="up" /> {busy ? 'Reading…' : label}
-      <input type="file" accept=".pdf,.docx,application/pdf" disabled={busy} onChange={(e) => (upload(e.target.files?.[0]), (e.target.value = ''))} aria-label={`${label}: a PDF or a Word file`} />
+      <input type="file" accept=".pdf,.docx,.json,application/pdf" disabled={busy} onChange={(e) => (upload(e.target.files?.[0]), (e.target.value = ''))} aria-label={`${label}: a PDF or a Word file`} />
     </label>
   )
   const show = (next: Tab) => (setTab(next), editor.current?.scrollIntoView())
@@ -60,6 +69,7 @@ export default function HomePage() {
             <span className="push" />
             {error && <span role="alert">{error}</span>}
             {pick('Another resume', 'btn-deep')}
+            <button className="btn btn-deep" onClick={() => saveFile(new Blob([JSON.stringify(work)], { type: 'application/json' }), 'talentlens-copy.json')}><Icon name="save" size={18} /> Save a copy</button>
             <button className="btn btn-deep" onClick={() => confirm('Delete this resume, its versions and its letters from this device?') && (change(null), setTab('write'))}><Icon name="trash" size={18} /> Delete</button>
           </div>
         </header>
@@ -72,7 +82,7 @@ export default function HomePage() {
       <div className="dark">
         <header className="wrap top">
           <span className="logo">TalentLens</span>
-          <nav aria-label="Site"><a href="#editor">Editor</a><a href="#designs">Designs</a><a href="#interview">Interview</a><a href="#private">Privacy</a></nav>
+          <nav aria-label="Site"><a href="#editor">Editor</a><a href="#designs">Designs</a><a href="#interview">Interview</a><a href="#private">Privacy</a><Link href="/how-it-works">How it works</Link></nav>
           <span className="push" />
           {pick('Start now', 'btn-mint')}
         </header>
@@ -100,6 +110,15 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        <section className="market-sec">
+          <div className="sec wrap">
+            <div><h2>Five offers tell you what to learn</h2><p>Save the offers you like. TalentLens counts what they ask for, in any trade, and shows what is not in your resume yet.</p><p><Link href="/how-it-works">See how well it reads them</Link></p></div>
+            <div className="panel market">
+              <h3>An example with five offers</h3>
+              <ul>{[['React', 5, true, ''], ['TypeScript', 4, true, ''], ['Docker', 3, true, ''], ['Kubernetes', 3, false, 'Close to Docker'], ['AWS', 2, false, 'Not in your resume']].map(([skill, n, have, note]) => <li key={String(skill)} data-have={have}><span>{skill}{note && <small>{note}</small>}</span><span>{n}</span><i style={{ width: `${Number(n) * 20}%` }} /></li>)}</ul>
+            </div>
+          </div>
+        </section>
         <section id="interview" className="minty">
           <div className="sec wrap">
             <div><h2>Rehearse the hard question</h2><p>The app reads the job and your resume, then asks what a recruiter would. Answer out loud or in writing, and hear what to keep and what to change.</p><button className="btn btn-dark btn-big" onClick={() => show('interview')}><Icon name="mic" /> Start a practice</button></div>
@@ -111,7 +130,7 @@ export default function HomePage() {
           </div>
         </section>
         <section id="private" className="sec wrap three">
-          <div><h3>It stays with you</h3><p>Your resume, versions and letters are kept in this browser. There is no account, and you can delete everything in one click.</p></div>
+          <div><h3>It stays with you</h3><p>Your resume, versions and letters are kept in this browser. There is no account, and you can delete everything in one click. To move to another device, save a copy and open it there.</p></div>
           <div><h3>Read, then forgotten</h3><p>The server turns your file into text and keeps nothing.</p></div>
           <div><h3>You decide about the AI</h3><p>Text goes to an AI service only when you press a button that says AI, or ask how an answer was. The job comparison runs on your device.</p></div>
         </section>
@@ -119,7 +138,7 @@ export default function HomePage() {
       <div className="dark close">
         <div className="wrap">
           <div className="split"><h2>Your next version is a minute away</h2>{pick('Open my resume', 'btn-mint btn-big')}</div>
-          <footer><strong className="logo" style={{ color: '#fff', marginRight: 'auto' }}>TalentLens</strong><a href="#editor">Editor</a><a href="#designs">Designs</a><a href="#private">Privacy</a></footer>
+          <footer><strong className="logo" style={{ color: '#fff', marginRight: 'auto' }}>TalentLens</strong><a href="#editor">Editor</a><a href="#designs">Designs</a><a href="#private">Privacy</a><Link href="/how-it-works">How it works</Link></footer>
         </div>
       </div>
     </>

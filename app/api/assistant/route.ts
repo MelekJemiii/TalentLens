@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { judgeAnswer, rewriteLines, writeLetter, writeQuestions } from '@/lib/assistant'
 import { hasAi } from '@/lib/llm'
-import { getClientIP, rateLimit } from '@/lib/rateLimit'
+import { fromElsewhere, getClientIP, rateLimit } from '@/lib/rateLimit'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -18,8 +18,9 @@ const Body = z.discriminatedUnion('task', [
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
 
 export async function POST(request: NextRequest) {
+  if (fromElsewhere(request)) return fail('Not allowed.', 403)
   if (!hasAi()) return fail('AI is not set up on this server.', 503)
-  if (!rateLimit(`assistant:${getClientIP(request)}`, 40, 60 * 60_000).allowed) return fail('You have reached the limit for this hour. Try again later.', 429)
+  if (!rateLimit(`assistant:${getClientIP(request)}`, 40, 60 * 60_000) || !rateLimit('assistant:everyone', 2000, 24 * 60 * 60_000)) return fail('You have reached the limit for this hour. Try again later.', 429)
   const body = Body.safeParse(await request.json().catch(() => null))
   if (!body.success) return fail('Add your resume, and a job offer of at least a few lines.', 400)
 
