@@ -1,31 +1,16 @@
 import type { Metadata } from 'next'
-import "./globals.css";
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-
+import '@fontsource-variable/lexend'
+import './globals.css'
 
 export const metadata: Metadata = {
-   icons: {
-    icon: './favicon-v2.ico',
-  },
-  title: 'TalentLens - AI-Powered Resume Analysis',
-  description: 'Transform your resume with AI-driven insights.',
+  title: 'TalentLens: is your resume clear enough?',
+  description: 'See your resume the way a recruiter does, fix it line by line and compare it with a job offer.',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="flex flex-col min-h-screen">
-        <Header />
-        <main className="flex-grow">
-          {children}
-        </main>
-        <Footer/>
-      </body>
+      <body>{children}</body>
     </html>
   )
 }
